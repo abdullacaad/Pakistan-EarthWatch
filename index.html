@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EARTHWATCH — RIVER BASIN & ORBITAL DATA PK</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="title-area">
+      <div class="live-dot"></div>
+     RIVER BASIN & ORBITAL DATA PK
+      <span class="tag">NASA EOSDIS + GLOFAS</span>
+    </div>
+    <div class="header-meta">
+      <div>Selected: <strong id="hdr-station">Tarbela Dam</strong></div>
+      <div>NASA Obs: <strong id="hdr-date">Syncing...</strong></div>
+      <div>EONET Alerts: <strong id="hdr-eonet">0</strong></div>
+    </div>
+  </header>
+
+  <!-- Middle 3-Column Section -->
+  <div class="main-grid">
+    <!-- Left Controls -->
+    <aside class="left-panel">
+      <div class="sec-title">Satellite & Map Layers</div>
+      <label class="toggle-row">
+        <span>Dam & Barrage Nodes</span>
+        <input type="checkbox" checked onchange="toggleGroup('dams', this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>Major Cities & Labels</span>
+        <input type="checkbox" checked onchange="toggleGroup('cities', this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>Flood / Flow Heatflow</span>
+        <input type="checkbox" checked onchange="toggleHeatflow(this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>NASA Precipitation / Clouds</span>
+        <input type="checkbox" onchange="toggleGibs('precip', this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>NASA Land Thermal (LST)</span>
+        <input type="checkbox" onchange="toggleGibs('thermal', this.checked)">
+      </label>
+      <label class="toggle-row">
+        <span>NASA Aerosol / Smog Index</span>
+        <input type="checkbox" onchange="toggleGibs('aerosol', this.checked)">
+      </label>
+
+      <div class="sec-title" style="margin-top:6px;">Key Dams & Stations</div>
+      <div class="quick-list" id="station-list"></div>
+    </aside>
+
+    <!-- Center Map -->
+    <main class="map-wrap">
+      <div class="map-overlay-badge" id="map-banner">Click any Dam, City, or Map Point for Live NASA Satellite Telemetry</div>
+      <div class="map-actions">
+        <button class="map-btn" type="button" onclick="resetPkView()">PK View</button>
+        <button class="map-btn" type="button" onclick="toggleLegend()">Legend</button>
+      </div>
+      <div class="legend-box" id="legend-box">
+        <div style="font-weight:700; color:var(--text); margin-bottom:4px;">Map Markers Legend</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#f59e0b;"></span>Dam / Barrage Station</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#00b4d8;"></span>Major City Node</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ef4444;"></span>NASA EONET Hazard</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#a855f7;"></span>Saved Bookmark Pin</div>
+      </div>
+      <div id="map"></div>
+    </main>
+
+    <!-- Right KPIs, Bookmarks & Export -->
+    <aside class="right-panel">
+      <div class="sec-title">Major Reservoir & Barrage Nodes</div>
+      <div class="dam-card" id="dam-status-list">
+        <div class="dam-row"><span>Tarbela Dam (Indus)</span><span class="pill-ok" id="st-tarbela">Loading...</span></div>
+        <div class="dam-row"><span>Mangla Dam (Jhelum)</span><span class="pill-ok" id="st-mangla">Loading...</span></div>
+        <div class="dam-row"><span>Chashma Barrage</span><span class="pill-ok" id="st-chashma">Loading...</span></div>
+        <div class="dam-row"><span>Sukkur Barrage</span><span class="pill-ok" id="st-sukkur">Loading...</span></div>
+      </div>
+
+      <div class="sec-title">Live Satellite Telemetry (Selected)</div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><span>2m Air Temp</span><strong id="kpi-temp">-- °C</strong></div>
+        <div class="kpi-box"><span>7-Day Rain Total</span><strong id="kpi-rain">-- mm</strong></div>
+        <div class="kpi-box"><span>Solar Irradiance</span><strong id="kpi-solar">-- kWh/m²</strong></div>
+        <div class="kpi-box"><span>River Discharge</span><strong id="kpi-river">-- m³/s</strong></div>
+      </div>
+
+      <div class="sec-title">Pin & Export Telemetry</div>
+      <div class="btn-row">
+        <button class="action-btn" type="button" onclick="saveCurrentPin()">Save Pin</button>
+        <button class="action-btn" type="button" onclick="exportData('csv')">CSV</button>
+        <button class="action-btn" type="button" onclick="exportData('json')">JSON</button>
+      </div>
+
+      <div class="sec-title">Saved Bookmarks</div>
+      <div class="bookmarks-box" id="bookmarks-list"></div>
+
+      <div class="sec-title">Reservoir Discharge (m³/s)</div>
+      <div class="chart-box" style="flex:1; min-height:105px;">
+        <div class="canvas-holder"><canvas id="miniBarChart"></canvas></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Bottom 3-Column Analytics -->
+  <section class="bottom-grid">
+    <div class="chart-box">
+      <div class="chart-header">Past 7 Days Satellite Trend (NASA POWER) <span id="trend-label">Tarbela Dam</span></div>
+      <div class="canvas-holder"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-header">Pakistan Cities Live Temperature (°C) <span>Open-Meteo / NASA</span></div>
+      <div class="canvas-holder"><canvas id="cityChart"></canvas></div>
+    </div>
+    <div class="chart-box">
+      <div class="chart-header">Regional Hazard & Alert Log <span>NASA EONET Live</span></div>
+      <div id="eonet-log" style="font-size:12px; color:var(--muted); overflow-y:auto; line-height:1.5; padding-top:4px;">
+        Scanning NASA EONET satellite feed for Pakistan...
+      </div>
+    </div>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
