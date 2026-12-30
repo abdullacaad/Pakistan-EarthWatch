@@ -3,7 +3,6 @@
 Pakistan EarthWatch is a web-based hydrological and satellite observation dashboard focused on Pakistan's river basins, reservoirs, and weather telemetry. It runs entirely in the browser: no backend, no build step, and no API keys.
 
 https://github.com/user-attachments/assets/781f163d-5d3d-4cf7-ab96-be36bd847f5d
-**Live demo:** https://rafay-os.github.io/Pakistan-EarthWatch/
 
 ![Pakistan EarthWatch dashboard](Media/Screenshot.jpg)
 
@@ -149,6 +148,9 @@ Contributions are welcome, from fixing a typo to adding a new data layer.
 5. Open a **Pull Request**. Say what changed and why, and attach a screenshot for visual changes.
 
 For larger changes, please [open an issue](https://github.com/rafay-os/Pakistan-EarthWatch/issues) first so we can discuss the idea.
+
+
+**Live demo:** https://rafay-os.github.io/Pakistan-EarthWatch/
 
 ### Ideas to start with
 
