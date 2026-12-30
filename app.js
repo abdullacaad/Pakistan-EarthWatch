@@ -1,17 +1,17 @@
-// 1. Setup Date for NASA GIBS (2 days prior for complete global mosaic)
+
 const obsD = new Date();
 obsD.setDate(obsD.getDate() - 2);
 const nasaDate = `${obsD.getFullYear()}-${String(obsD.getMonth() + 1).padStart(2, '0')}-${String(obsD.getDate()).padStart(2, '0')}`;
 document.getElementById('hdr-date').innerText = nasaDate;
 
-// 2. Initialize Map centered on Pakistan
+
 const map = L.map('map').setView([30.5, 69.8], 5);
 
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
   attribution: 'Esri & NASA EOSDIS'
 }).addTo(map);
 
-// Subtle borders/roads reference overlay so rivers & province lines are visible
+
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
   opacity: 0.75
 }).addTo(map);
@@ -117,7 +117,7 @@ function toggleGroup(type, on) {
   else map.removeLayer(grp);
 }
 
-// Add Dams to Map & Left Quick List
+
 const stationListEl = document.getElementById('station-list');
 dams.forEach(d => {
   const m = L.circleMarker([d.lat, d.lon], {
