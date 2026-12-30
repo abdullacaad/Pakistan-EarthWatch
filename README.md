@@ -175,4 +175,3 @@ For larger changes, please [open an issue](https://github.com/rafay-os/Pakistan-
 Thanks to everyone who helps improve Pakistan EarthWatch.
 
 [![Contributors](https://contrib.rocks/image?repo=rafay-os/Pakistan-EarthWatch)](https://github.com/rafay-os/Pakistan-EarthWatch/graphs/contributors)
-[![Contributors](https://contrib.rocks/image?repo=abdullacaad/netpulse-ai)](https://github.com/abdullacadd/Pakistan-EarthWatch/graphs/contributors)
